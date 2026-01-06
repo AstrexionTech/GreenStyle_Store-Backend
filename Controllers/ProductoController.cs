@@ -1,70 +1,80 @@
-﻿using GreenStyle_Store_Backend.DTOs;
-using GreenStyle_Store_Backend.Models;
-using Microsoft.AspNetCore.Http;
+﻿using GreenStyle_Store_Backend.DTOs.Producto;
+using GreenStyle_Store_Backend.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace GreenStyle_Store_Backend.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/productos")]
     [ApiController]
     public class ProductoController : ControllerBase
     {
-        private readonly GreenStyleDbContext _context;
+        private readonly IProductoService _productoService;
 
-        public ProductoController(GreenStyleDbContext context)
+        public ProductoController(IProductoService productoService)
         {
-            _context = context;
+            _productoService = productoService;
         }
 
         // GET: api/productos
         [HttpGet]
         public async Task<ActionResult<IEnumerable<ProductoDto>>> GetProductos()
         {
-            var productos = await _context.Productos
-                .Select(p => new ProductoDto
-                {
-                    Id = p.IdProducto,
-                    Nombre = p.Nombre,
-                    Descripcion = p.Descripcion,
-                    Precio = p.Precio,
-                    Stock = p.Stock,
-                    ImagenUrl = p.ImagenUrl,
+            try
+            {
+                // Buscamos los productos en el servicio
+                var productos = await _productoService.ListarProductos();
 
-                    // Relación a la tabla Categoría
-                    CategoriaNombre = p.IdCategoriaNavigation.Nombre
-                })
-                .ToListAsync();
-
-            return Ok(productos);
+                // Retornar OK (200)
+                return Ok(productos);
+            }
+            catch (Exception ex)
+            {
+                // Devuelve 401 y muestra mensaje de error
+                return BadRequest(ex.Message);
+            }
         }
 
         // GET: api/productos/5
         [HttpGet("{id}")]
         public async Task<ActionResult<ProductoDto>> GetProducto(int id)
         {
-            var producto = await _context.Productos
-                .Where(p => p.IdProducto == id)
-                .Select(p => new ProductoDto
-                {
-                    Id = p.IdProducto,
-                    Nombre = p.Nombre,
-                    Descripcion = p.Descripcion,
-                    Precio = p.Precio,
-                    Stock = p.Stock,
-                    ImagenUrl = p.ImagenUrl,
-
-                    // Relación a la tabla Categoría
-                    CategoriaNombre = p.IdCategoriaNavigation.Nombre
-                })
-                .FirstOrDefaultAsync();
-
-            if (producto == null)
+            try
             {
-                return NotFound();
-            }
+                // Buscamos el producto por ID en el servicio
+                var producto = await _productoService.VerProducto(id);
 
-            return Ok(producto);
+                // Si no existe, devuelve Not Found (404)
+                if (producto == null) 
+                    return NotFound();
+
+                // Si existe, devuelve OK (200)
+                return Ok(producto);
+            }
+            catch (Exception ex)
+            {
+                // Devuelve 401 y muestra mensaje de error
+                return BadRequest(ex.Message);
+            }
+        }
+
+        // POST: api/productos
+        [HttpPost]
+        public async Task<ActionResult<ProductoDto>> PostProducto(CreateProductoDto dto)
+        {
+            try
+            {
+                // Creamos el producto
+                var productoCreado = await _productoService.CrearProducto(dto);
+
+                // Devuelve 201 si el producto fue creado con éxito
+                return Created();
+            }
+            catch (Exception ex)
+            {
+                // Devuelve 401 y muestra mensaje de error
+                return BadRequest(ex.Message);
+            }
         }
     }
 }

@@ -375,6 +375,8 @@ public partial class GreenStyleDbContext : DbContext
 
         modelBuilder.Entity<Producto>(entity =>
         {
+            entity.ToTable(tb => tb.HasTrigger("trg_ActualizarEstadoPorStock"));
+
             entity.HasKey(e => e.IdProducto).HasName("PK__PRODUCTO__FF341C0D7ACD978D");
 
             entity.ToTable("PRODUCTO");
