@@ -1,0 +1,26 @@
+# Compilación y binarios
+[Bb]in/
+[Oo]bj/
+
+# Archivos de usuario y configuración local
+*.user
+*.userosscache
+*.sln.docstates
+
+# Carpetas innecesarias
+.vs/
+
+# Archivos de configuración con secretos (¡IMPORTANTE!)
+appsettings.json
+appsettings.Development.json
+appsettings.Production.json
+
+# Credenciales de Firebase
+*.json
+!package.json
+!tsconfig.json
+!angular.json
+!appsettings.Example.json
+
+# Herramientas locales
+.config/dotnet-tools.json
