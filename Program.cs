@@ -18,6 +18,18 @@ builder.Services.AddDbContext<GreenStyleDbContext>(options =>
 // Registrar los servicios
 builder.Services.AddScoped<IProductoService, ProductoService>(); // Productos
 
+// Habilitar CORS para Angular (Frontend)
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAngular",
+        policy =>
+        {
+            policy.WithOrigins("http://localhost:4200") // URL de Angular por defecto
+                  .AllowAnyHeader()
+                  .AllowAnyMethod();
+        });
+});
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -28,6 +40,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseAuthorization();
+
+app.UseCors("AllowAngular");
 
 app.MapControllers();
 

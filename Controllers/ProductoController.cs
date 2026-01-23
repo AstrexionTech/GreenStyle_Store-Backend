@@ -76,5 +76,50 @@ namespace GreenStyle_Store_Backend.Controllers
                 return BadRequest(ex.Message);
             }
         }
+
+        // PUT: api/productos/{id}
+        [HttpPut("{id}")]
+        public async Task<ActionResult<ProductoDto>> PutProducto(int id, UpdateProductoDto dto)
+        {
+            try
+            {
+                // Variable para el producto actualizado en el servicio
+                var productoActualizado = await _productoService.ActualizarProducto(id, dto);
+
+                // Si no se encuentra el producto, devuelve 404
+                if (productoActualizado == null)
+                    return NotFound($"No se encontró el producto con ID {id}");
+
+                // Si se encuentra, el producto se encuentra actualizado
+                return Ok(productoActualizado);
+            }
+            catch (ArgumentException ex) // Captura el error sobre la duplicación del SKU
+            {
+                return BadRequest(ex.Message);
+            }
+        }
+
+        // DELETE: api/productos/{id}
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteProducto(int id)
+        {
+            try
+            {
+                // Variable del producto eliminado del servicio
+                var eliminado = await _productoService.EliminarProducto(id);
+
+                // Si no encuentra producto, devuelve 404
+                if (!eliminado)
+                    return NotFound();
+
+                // Si encuentra, elimina el producto y devuelve 204
+                return NoContent();
+            }
+            catch (Exception ex)
+            {
+                // Si existe error, devuelve 400
+                return BadRequest(ex.Message);
+            }
+        }
     }
 }
