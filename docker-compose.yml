@@ -1,0 +1,35 @@
+services:
+  # Servicio 1: Base de Datos SQL Server 2025
+  db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: greenstyle-db
+    environment: 
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+    networks:
+      - green-network
+
+  # Servicio 2: La API (.NET)
+  backend:
+    build:
+      dockerfile: Dockerfile
+    container_name: greenstyle-api
+    ports:
+      - "8080:8080"
+    environment:
+      - ConnectionStrings:DefaultConnection=Server=db;Database=GreenStyleDB;User Id=${DB_USER};Password=${DB_PASSWORD};TrustServerCertificate=True;
+    depends_on:
+      - db
+    networks:
+      - green-network
+
+volumes:
+  sql_data:
+  
+networks:
+  green-network:
+    driver: bridge
