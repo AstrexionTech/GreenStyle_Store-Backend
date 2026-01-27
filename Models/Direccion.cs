@@ -9,7 +9,7 @@ public partial class Direccion
 
     public string Direccion1 { get; set; } = null!;
 
-    public int? CodigoPostal { get; set; }
+    public int CodigoPostal { get; set; }
 
     public int IdUsuario { get; set; }
 
